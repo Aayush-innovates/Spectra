@@ -1,0 +1,366 @@
+Flutter Mobile App for AI Smart Glasses (ESP32-C3 + BLE + Google APIs)
+Prompt
+
+I need a production-quality Flutter mobile app (Dart) that acts as the main controller for my AI Smart Glasses device, built on an ESP32-C3 SuperMini with a 64x48 OLED display.
+
+The ESP32 firmware is already written and communicates with the phone using Bluetooth Low Energy (BLE) via a simple text protocol.
+
+Please build the Flutter app with the following requirements.
+
+Tech Stack
+
+Flutter (latest stable) with Dart
+
+State management: Provider, Riverpod, or Bloc (clean architecture preferred)
+
+BLE communication: flutter_blue_plus or flutter_reactive_ble
+
+HTTP APIs: Dio or http
+
+Google APIs: Google Maps Directions API
+
+Speech-to-Text: speech_to_text plugin
+
+Platform: Android first (iOS support optional)
+
+Main Responsibilities
+1. Discover and Connect to ESP32 via BLE
+
+The device name is:
+
+AI-Glasses-C3
+
+It exposes a Nordic UART-style BLE service:
+
+Service UUID
+
+6e400001-b5a3-f393-e0a9-e50e24dcca9e
+
+RX Characteristic (Phone → ESP)
+
+6e400002-b5a3-f393-e0a9-e50e24dcca9e
+
+TX Characteristic (ESP → Phone)
+
+6e400003-b5a3-f393-e0a9-e50e24dcca9e
+
+Requirements:
+
+Scan for BLE devices
+
+Connect to the ESP32 device
+
+Implement automatic reconnect
+
+Handle disconnect errors
+
+Display connection states:
+
+Scanning…
+Connecting…
+Connected
+Disconnected
+BLE Text Protocol
+
+Commands are sent as lines ending with \n
+
+Examples:
+
+WIFI:SSID=mywifi;PASS=mypass
+MODE:TRANSLATION
+MODE:NAVIGATION
+TRANS:LANG=German;TEXT=Hello world
+NAV:STEP=Turn Right in 50m
+App Screens
+1. Connection & Setup Screen
+
+Features:
+
+Scan for nearby BLE devices
+
+Show list of devices
+
+Allow user to select AI-Glasses-C3
+
+Connect to the device
+
+After connection:
+
+Display WiFi setup form
+
+Inputs:
+
+SSID
+
+Password
+
+Send command over BLE:
+
+WIFI:SSID=<ssid>;PASS=<pass>
+
+Example:
+
+WIFI:SSID=HomeWiFi;PASS=12345678
+
+Display success or error feedback.
+
+2. Home / Mode Selection Screen
+
+Two large buttons:
+
+Translation Mode
+
+Navigation Mode
+
+When pressed, send:
+
+MODE:TRANSLATION
+
+or
+
+MODE:NAVIGATION
+
+The current active mode should be visually highlighted.
+
+3. Translation Mode Screen
+
+Features:
+
+Language dropdown:
+
+Example languages:
+
+English
+German
+Spanish
+French
+Hindi
+Japanese
+
+User presses:
+
+Start Listening
+
+Use phone microphone with speech-to-text
+
+When speech is recognized:
+
+Send command to ESP32:
+
+TRANS:LANG=<Language>;TEXT=<RecognizedText>
+
+Example:
+
+TRANS:LANG=German;TEXT=Hello how are you
+
+Show translation history:
+
+Each entry includes:
+
+Original text
+
+Selected language
+
+Timestamp
+
+The actual translated result will be displayed on the glasses OLED via the ESP32.
+
+4. Navigation Mode Screen
+
+Inputs:
+
+Start Location
+
+Destination Location
+
+Start location can also be:
+
+Current Location
+
+(using GPS)
+
+Use Google Maps Directions API to calculate the route.
+
+Extract step-by-step navigation instructions, such as:
+
+Turn right onto Main Street in 50m
+Go straight for 120m
+Destination ahead
+
+As the user moves:
+
+Send instructions periodically to ESP32:
+
+Example:
+
+NAV:STEP=Turn Right in 50m
+NAV:STEP=Go Straight 120m
+NAV:STEP=Destination Ahead
+
+UI should show:
+
+Full step list
+
+Current instruction highlighted
+
+Real-time updates
+
+Debug / Status Panel
+
+Include a collapsible panel showing:
+
+Last commands sent to ESP32
+
+Example:
+
+MODE:TRANSLATION
+TRANS:LANG=German;TEXT=Hello
+NAV:STEP=Turn Right 50m
+
+Also show messages received from ESP32 via TX characteristic.
+
+This helps debugging BLE communication.
+
+Google APIs Integration
+Directions API
+
+Use Google Maps Directions API directly from the Flutter app
+
+Requirements:
+
+Store API key in a central config file
+
+Handle errors:
+
+Invalid API key
+
+No route found
+
+API rate limit
+
+Speech-to-Text
+
+Use Flutter speech recognition plugin:
+
+speech_to_text
+
+Features:
+
+Start listening
+
+Stop listening
+
+Convert speech to text
+
+Send text to ESP32
+
+Handle permissions:
+
+Microphone permission
+
+Location permission
+
+Bluetooth permission
+
+Architecture & Code Organization
+
+Project structure example:
+
+lib/
+ ├── main.dart
+ ├── config/
+ │    └── api_config.dart
+ │
+ ├── models/
+ │    ├── device_model.dart
+ │    ├── navigation_step.dart
+ │    └── translation_history.dart
+ │
+ ├── ble/
+ │    ├── ble_service.dart
+ │    └── ble_protocol.dart
+ │
+ ├── services/
+ │    ├── directions_service.dart
+ │    └── speech_service.dart
+ │
+ ├── providers/
+ │    ├── ble_provider.dart
+ │    └── navigation_provider.dart
+ │
+ ├── screens/
+ │    ├── connection_screen.dart
+ │    ├── home_screen.dart
+ │    ├── translation_screen.dart
+ │    └── navigation_screen.dart
+ │
+ └── widgets/
+      ├── device_tile.dart
+      ├── mode_button.dart
+      └── debug_panel.dart
+BLE Protocol Helper Functions
+
+Create helper methods to format commands:
+
+buildWifiCommand(ssid, pass)
+buildModeCommand(mode)
+buildTransCommand(language, text)
+buildNavStepCommand(stepText)
+
+Example outputs:
+
+WIFI:SSID=Home;PASS=123456
+MODE:TRANSLATION
+TRANS:LANG=German;TEXT=Hello
+NAV:STEP=Turn Right in 50m
+Error Handling
+
+The app should:
+
+Avoid crashes
+
+Show friendly error messages
+
+Handle BLE disconnections
+
+Handle API failures
+
+Display retry options
+
+Deliverables
+
+The generated code should include:
+
+Complete Flutter project structure
+
+pubspec.yaml
+lib/
+Android setup
+
+Example code for:
+
+BLE scanning and connection to AI-Glasses-C3
+
+Sending BLE commands
+
+Speech recognition
+
+Google Maps Directions API usage
+
+Navigation step parsing
+
+Sending navigation instructions over BLE
+
+README.md
+
+Include instructions for:
+
+Setting up Google API key
+
+Running Flutter app on Android device
+
+BLE pairing with ESP32-C3 glasses
+
+Testing translation mode
+
+Testing navigation mode
